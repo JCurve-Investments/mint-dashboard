@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MINT performance</title>
+<meta name="description" content="Paper-trading performance of four MINT strategies: results, graph and every trade with its reason.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e10" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='7' fill='%23111315'/%3E%3Cpath d='M7 18V9l6 5 6-5v9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>MINT performance</h1>
+  <p id="sync" role="status"><i></i><span>Loading the paper-trading record</span></p>
+</header>
+<main class="wrap">
+  <div class="controls">
+    <div class="seg" id="asset" role="group" aria-label="Market">
+      <button data-v="combined" aria-pressed="true">Combined</button><button data-v="bitcoin" aria-pressed="false">Bitcoin</button><button data-v="gold" aria-pressed="false">Gold</button>
+    </div>
+    <div class="range">
+      <div class="seg" id="range" role="group" aria-label="Date range">
+        <button data-v="7" aria-pressed="false" aria-label="Last 7 days">1W</button><button data-v="30" aria-pressed="false" aria-label="Last 30 days">1M</button><button data-v="91" aria-pressed="false" aria-label="Last 3 months">3M</button><button data-v="365" aria-pressed="false" aria-label="Last year">1Y</button><button data-v="all" aria-pressed="true" aria-label="All days">All</button>
+      </div>
+      <div class="dates"><input type="date" id="from" aria-label="From"><span>to</span><input type="date" id="to" aria-label="To"></div>
+    </div>
+  </div>
+
+  <section id="cards" aria-label="Strategies"></section>
+  <p class="hint" id="scope"></p>
+
+  <section class="panel" aria-labelledby="gh">
+    <div class="head"><h2 id="gh">Profit and loss</h2><button class="link" id="astable" aria-pressed="false">Show as table</button></div>
+    <div class="chips" id="chips" role="group" aria-label="Strategies in the graph and trade history"></div>
+    <div id="plot" tabindex="0" role="img" aria-label="Graph of profit and loss"></div>
+    <div id="table" hidden></div>
+  </section>
+
+  <section class="panel" aria-labelledby="th">
+    <div class="head"><h2 id="th">Trade history</h2><span id="count"></span></div>
+    <label class="check" id="upkeepbox" hidden><input type="checkbox" id="upkeep"> <span id="upkeepn"></span></label>
+    <label class="check"><input type="checkbox" id="idle"> Include recent decisions that led to no trade</label>
+    <div id="trades"></div>
+  </section>
+</main>
+<footer class="wrap">Paper trading with simulated money. No real orders are placed. Results are after simulated costs and before tax, and they say nothing certain about the future.</footer>
+<noscript><p class="wrap">This page needs JavaScript to read the trading record.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
