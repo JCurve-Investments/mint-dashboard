@@ -44,8 +44,8 @@ function book(a, asset = S.asset) {
     : {status: "none", start: p.start, money: S.feed.start_money, series: [], trades: [], checks: [], note: "", past: null, latest: null};
 }
 const lastDay = b => b.series.length ? b.series[b.series.length - 1][0] : null;
-/* The estimate at current prices counts only if it is newer than the last finished day. */
-const estimate = b => b.latest && Date.parse(b.latest.t) > (lastDay(b) ? ms(lastDay(b)) + DAY : Date.parse(b.start)) ? b.latest : null;
+/* The estimate at current prices counts only if it is newer than the last finished day; right at the start it already holds the cost of setting up. */
+const estimate = b => b.latest && (lastDay(b) ? Date.parse(b.latest.t) > ms(lastDay(b)) + DAY : Date.parse(b.latest.t) >= Date.parse(b.start)) ? b.latest : null;
 
 function span() {                                   // first and last recorded day, and the chosen part of it
   const days = accounts().flatMap(a => { const b = book(a), e = estimate(b); return [b.series[0]?.[0], lastDay(b), b.series.length ? null : e?.t.slice(0, 10)]; }).filter(Boolean).sort();
@@ -130,7 +130,7 @@ function chart(R, animate) {
   }
   const all = lines.flatMap(l => l.pts.map(p => p[1])); let lo = Math.min(0, ...all), hi = Math.max(0, ...all);
   if (hi - lo < .1) { hi += .05; lo -= .05; } const pad = (hi - lo) * .08; lo -= lo < 0 ? pad : 0; hi += hi > 0 ? pad : 0;
-  const x0 = Math.min(...lines.map(l => l.pts[0][0])), x1 = Math.max(...lines.map(l => l.pts[l.pts.length - 1][0]));
+  const x0 = Math.min(...lines.map(l => l.pts[0][0])), x1 = Math.max(x0 + 36e5, ...lines.map(l => l.pts[l.pts.length - 1][0]));
   const old = {lo: plot.lo, hi: plot.hi, lines: plot.lines}, key = `${x0} ${x1}`, same = key === plot.key;
   Object.assign(plot, {key, lines, x0, x1, lo, hi});
   box.setAttribute("aria-label", "Graph of profit and loss in percent. " + lines.map(l => `${l.name} ${pct(l.pts[l.pts.length - 1][1])}`).join(", ") + ". Use the arrow keys to read single days.");
@@ -175,7 +175,7 @@ function hover(t) {                                 // t: time under the pointer
   const g = $("hov"), tip = $("plot").querySelector(".tip"); if (!g || !tip) return;
   if (t == null) { g.replaceChildren(); tip.style.opacity = 0; plot.at = null; return; }
   const snap = stops().reduce((a, b) => Math.abs(b - t) < Math.abs(a - t) ? b : a), x = plot.X(snap); plot.at = snap;
-  const hit = plot.lines.map(l => ({l, p: l.pts.find(p => p[0] === snap)})).filter(h => h.p).sort((a, b) => b.p[1] - a.p[1]);
+  const hit = plot.lines.map(l => ({l, p: l.pts.findLast(p => p[0] === snap)})).filter(h => h.p).sort((a, b) => b.p[1] - a.p[1]);
   g.replaceChildren(el(":line", {class: "cross", x1: x, x2: x, y1: plot.top, y2: plot.H - plot.bot}), ...hit.map(h => el(":circle", {class: "dot", cx: x, cy: plot.Y(h.p[1]), r: 5, style: `fill:${h.l.c}`})));
   tip.replaceChildren(snap === plot.x0 ? "Start" : snap % DAY ? `Estimate, ${when(snap).day}, ${when(snap).time}` : dayText(iso(snap - DAY)), ...hit.map(h => el("div", {style: `--c:${h.l.c}`}, el("i", {class: "key"}), el("b", {}, pct(h.p[1])), el("span", {}, h.l.name))));
   const w = tip.offsetWidth, left = x + 16 + w > plot.W ? x - 16 - w : x + 16; tip.style.transform = `translate(${Math.max(0, Math.min(left, plot.W - w))}px,${plot.top}px)`; tip.style.opacity = 1;
