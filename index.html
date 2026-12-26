@@ -19,9 +19,10 @@
   <p id="sync" role="status"><i></i><span>Loading the paper-trading record</span></p>
 </header>
 <main class="wrap">
+  <div class="seg" id="period" role="group" aria-label="Paper-trading period" hidden></div>
   <div class="controls">
     <div class="seg" id="asset" role="group" aria-label="Market">
-      <button data-v="combined" aria-pressed="true">Combined</button><button data-v="bitcoin" aria-pressed="false">Bitcoin</button><button data-v="gold" aria-pressed="false">Gold</button>
+      <button data-v="combined" aria-pressed="true">Combined</button><button data-v="bitcoin" aria-pressed="false">Bitcoin only</button><button data-v="gold" aria-pressed="false">Gold only</button>
     </div>
     <div class="range">
       <div class="seg" id="range" role="group" aria-label="Date range">
@@ -32,7 +33,7 @@
   </div>
 
   <section id="cards" aria-label="Strategies"></section>
-  <p class="hint" id="scope"></p>
+  <div class="hint" id="scope"></div>
 
   <section class="panel" aria-labelledby="gh">
     <div class="head"><h2 id="gh">Profit and loss</h2><button class="link" id="astable" aria-pressed="false">Show as table</button></div>
